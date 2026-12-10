@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "quant-admin",
+  "displayName": "QuantAdmin",
+  "role": "QuantAdmin — Quantrinity's ADR-020 Zero-Trust Operations Control Plane",
+  "domains": [
+    "ops.quantrinity.in",
+    "admin.quantrinity.in"
+  ],
+  "ports": {
+    "web": 3026
+  },
+  "auth": {
+    "provider": "quant-id",
+    "issuer": "https://id.quantmail.in/oidc"
+  },
+  "license": "MIT",
+  "adr": [
+    "ADR-020",
+    "ADR-031"
+  ],
+  "opsIsolation": {
+    "adr": "ADR-020",
+    "isolatedOpsOnly": true,
+    "allowedHosts": [
+      "ops.quantrinity.in",
+      "admin.quantrinity.in"
+    ],
+    "consumerHostResponse": 404,
+    "zeroTrustAccess": true,
+    "securityHeaders": {
+      "X-Robots-Tag": "noindex, nofollow",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer"
+    },
+    "rbacRoles": [
+      "super_admin",
+      "l2_trust_safety",
+      "l1_moderator",
+      "verification_ops",
+      "support_agent"
+    ],
+    "fourEyesApproval": {
+      "enabled": true,
+      "pendingStatusCode": 202,
+      "selfApprovalForbidden": true
+    },
+    "killSwitch": {
+      "latencyMs": 0,
+      "mechanism": "tokenVersion_increment_and_session_purge"
+    },
+    "pluginModules": {
+      "perProductPlugins": true,
+      "capabilities": [
+        "connectors",
+        "ai_gateway_tiers",
+        "api_keys",
+        "trust_and_safety"
+      ]
+    }
+  },
+  "stack": {
+    "language": "TypeScript",
+    "framework": "React + Refine (@refinedev/core)",
+    "packageManager": "pnpm",
+    "node": ">=18"
+  },
+  "upstreams": [
+    {
+      "repo": "refinedev/refine",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Refine Development Inc.",
+      "pattern": "fork",
+      "baseCommit": "2352eb5"
+    }
+  ],
+  "envExample": ".env.quantrinity.example",
+  "notices": "NOTICES.txt"
+}

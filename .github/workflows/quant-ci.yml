@@ -1,0 +1,85 @@
+name: QuantAdmin CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quant-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  governance-and-manifest:
+    name: Governance, Manifest & ADR-020 Guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - name: Verify required Quantrinity governance files exist
+        run: |
+          for file in LICENSE NOTICES.txt README.md REPO_MANIFEST.json .env.quantrinity.example; do
+            test -f "$file" || { echo "::error::Missing required file: $file"; exit 1; }
+          done
+          test ! -L README.md || { echo "::error::README.md must be a regular file, not a symlink"; exit 1; }
+
+      - name: Preserve upstream MIT license and attribution
+        run: |
+          grep -q "Copyright (c) 2022 Refine Development Inc." LICENSE
+          grep -q "refinedev/refine" NOTICES.txt
+          grep -q "Copyright (c) 2022 Refine Development Inc." NOTICES.txt
+
+      - name: Validate JSON files and REPO_MANIFEST contract
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = [
+              "REPO_MANIFEST.json",
+              "package.json",
+              "lerna.json",
+              "packages/core/package.json",
+              "examples/finefoods-antd/package.json",
+            ];
+            for (const f of files) {
+              JSON.parse(fs.readFileSync(f, "utf8"));
+            }
+            const manifest = JSON.parse(fs.readFileSync("REPO_MANIFEST.json", "utf8"));
+            if (manifest.ports?.web !== 3026) {
+              throw new Error("Expected REPO_MANIFEST.json ports.web === 3026");
+            }
+            if (manifest.license !== "MIT") {
+              throw new Error("Expected REPO_MANIFEST.json license === MIT");
+            }
+            if (!manifest.domains?.includes("ops.quantrinity.in")) {
+              throw new Error("Expected REPO_MANIFEST.json domains to include ops.quantrinity.in");
+            }
+            if (manifest.opsIsolation?.adr !== "ADR-020" || manifest.opsIsolation?.isolatedOpsOnly !== true) {
+              throw new Error("Expected REPO_MANIFEST.json ADR-020 opsIsolation metadata");
+            }
+            if (!Array.isArray(manifest.opsIsolation?.rbacRoles) || manifest.opsIsolation.rbacRoles.length !== 5) {
+              throw new Error("Expected 5 ADR-020 RBAC roles in REPO_MANIFEST.json");
+            }
+            if (!manifest.upstreams?.some((u) => u.repo === "refinedev/refine" && u.license === "MIT")) {
+              throw new Error("Expected refinedev/refine MIT upstream in REPO_MANIFEST.json");
+            }
+            console.log("All JSON files and REPO_MANIFEST.json contract valid.");
+          '
+
+      - name: Verify .env.quantrinity.example defaults
+        run: |
+          grep -q "^OPS_ALLOWED_HOSTS=ops.quantrinity.in" .env.quantrinity.example
+          grep -q "^QUANTID_ISSUER=https://id.quantmail.in/oidc" .env.quantrinity.example
+
+      - name: Check whitespace hygiene
+        run: git diff --check

@@ -1,0 +1,41 @@
+QuantAdmin (Quantrinity) — Third-Party Notices & Attribution
+=============================================================
+
+Copyright 2026 Quantrinity Labs
+
+This repository is licensed under the MIT License (see LICENSE).
+
+Upstream Attribution
+--------------------
+QuantAdmin is a fork and derivative work of:
+
+  Project:    Refine (refinedev/refine)
+  Upstream:   https://github.com/refinedev/refine
+  Copyright:  Copyright (c) 2022 Refine Development Inc.
+  License:    MIT License (see LICENSE)
+              https://github.com/refinedev/refine/blob/main/LICENSE
+
+The upstream MIT License and copyright notice in LICENSE and across all
+@refinedev/* workspace packages are preserved intact.
+
+Summary of Quantrinity Labs Modifications
+-----------------------------------------
+- Rebranded top-level repository governance and documentation for QuantAdmin
+  (ops.quantrinity.in), Quantrinity's ADR-020 Zero-Trust Operations Control Plane.
+- Added repository manifest (REPO_MANIFEST.json) with Quantrinity port
+  allocation (web: 3026), upstream attribution, and ADR-020 ops isolation
+  metadata (5 RBAC roles, Four-Eyes dual approval, 0ms kill-switch, and
+  per-product plugin modules).
+- Added QuantID OIDC and Zero-Trust host-isolation environment template
+  (.env.quantrinity.example).
+- Added Quantrinity governance and manifest CI workflow
+  (.github/workflows/quant-ci.yml).
+- Preserved all core @refinedev/* workspace packages and example templates
+  without breaking upstream workspace resolution.
+
+Trademark Notice
+----------------
+"Refine" and "@refinedev" are trademarks or names associated with Refine
+Development Inc. Use of these names in this notice is solely to accurately
+describe the origin of the upstream open-source work and does not imply
+endorsement by or affiliation with Refine Development Inc.
